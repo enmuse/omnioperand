@@ -35,6 +35,22 @@ export async function onRequestPost(context) {
     }
 
     const { tier, name, email } = parsed.data;
+    if (tier !== 'free') {
+      const adminSecret = (context.env?.ADMIN_API_KEY || '').trim();
+      const authHeader = context.request.headers.get('authorization') || '';
+      const provided = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : (context.request.headers.get('x-admin-key') || '').trim();
+      if (!adminSecret || provided !== adminSecret) {
+        const errMs = performance.now() - start;
+        return new Response(JSON.stringify(formatErrorResponse({
+          code: "UNAUTHORIZED",
+          message: "Paid tier API keys (pro/enterprise) require admin authorization or Stripe checkout.",
+          executionTimeMs: errMs
+        }), null, 2), {
+          status: 403,
+          headers: { "Content-Type": "application/json" }
+        });
+      }
+    }
     const keyRecord = await apiKeyRegistry.createKey(tier, name, email);
 
     const execMs = performance.now() - start;
