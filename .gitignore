@@ -13,6 +13,9 @@ wrangler.toml
 
 # Dependencies
 node_modules/
+.next/
+packages/*/node_modules/
+packages/*/.next/
 __pycache__/
 *.pyc
 
@@ -25,3 +28,7 @@ Thumbs.db
 data/gsc_*.json
 data/forum_research_*.json
 data/reddit_*.json
+
+# Agent & backup shields
+*.bak
+*.log
