@@ -41,7 +41,7 @@ export const METRICS = {
     "statistics": 4,
     "calculus": 2
   },
-  "last_updated": "2026-11-19T22:55:10Z"
+  "last_updated": "2026-11-20T01:48:17Z"
 };
 
 export const SOLVERS_COUNT = 428;

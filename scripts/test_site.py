@@ -844,7 +844,7 @@ def test_zero_raw_latex_in_html():
     violations = []
 
     for html_file in REPO_ROOT.glob("**/*.html"):
-        if ".git" in html_file.parts:
+        if any(ignored in html_file.parts for ignored in [".git", "node_modules", ".next", ".wrangler"]):
             continue
         content = html_file.read_text(encoding="utf-8")
         lines = content.splitlines()
@@ -1105,7 +1105,7 @@ def test_internal_links_and_gsc_compliance():
     # 2. Check for broken internal links
     broken = []
     for html_file in REPO_ROOT.glob("**/*.html"):
-        if any(ignored in html_file.parts for ignored in ['.git', 'node_modules', '.wrangler']):
+        if any(ignored in html_file.parts for ignored in ['.git', 'node_modules', '.next', '.wrangler']):
             continue
         rel_f = html_file.relative_to(REPO_ROOT)
         content = html_file.read_text(encoding="utf-8", errors="ignore")
