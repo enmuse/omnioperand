@@ -1,0 +1,15 @@
+node_modules/
+.next/
+packages/*/node_modules/
+packages/*/.next/
+.wrangler/
+.git/
+.agent/
+__pycache__/
+*.pyc
+data/gsc_*.json
+data/forum_research_*.json
+data/reddit_*.json
+scratch/
+.env
+.env.*
