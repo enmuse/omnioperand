@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-LANG_CODES = ["es", "fr", "de", "it", "pt", "nl", "pl", "sv", "no", "fi", "ro"]
+LANG_CODES = []
 
 def write_urlset_file(filepath: Path, urls: list, lastmod: str = None):
     if not lastmod:

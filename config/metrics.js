@@ -6,23 +6,12 @@
 export const METRICS = {
   "solvers_count": 428,
   "mcp_tools_count": 429,
-  "calculators_count": 977,
+  "calculators_count": 506,
   "categories_count": 15,
-  "total_html_pages": 1019,
-  "sitemap_urls_count": 1017,
+  "total_html_pages": 537,
+  "sitemap_urls_count": 533,
   "supported_languages": [
-    "en",
-    "es",
-    "fr",
-    "de",
-    "it",
-    "pt",
-    "nl",
-    "pl",
-    "sv",
-    "no",
-    "fi",
-    "ro"
+    "en"
   ],
   "category_breakdown": {
     "finance": 125,
@@ -41,10 +30,10 @@ export const METRICS = {
     "statistics": 4,
     "calculus": 2
   },
-  "last_updated": "2026-11-20T01:48:17Z"
+  "last_updated": "2026-12-17T00:13:41Z"
 };
 
 export const SOLVERS_COUNT = 428;
 export const MCP_TOOLS_COUNT = 429;
-export const CALCULATORS_COUNT = 977;
+export const CALCULATORS_COUNT = 506;
 export const CATEGORIES_COUNT = 15;

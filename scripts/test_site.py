@@ -411,14 +411,12 @@ def test_mathematical_precision():
     assert math.isclose(fv_smk, 142150.0, rel_tol=1e-1), f"Smoking opportunity cost mismatch: {fv_smk}"
     print("  ✅ Cost of Smoking: 20-year compound interest opportunity cost verified!")
 
-    # 25. Italian Localized Generator Sizing
-    it_gen_file = REPO_ROOT / "it" / "ingegneria" / "dimensionamento-gruppo-elettrogeno" / "index.html"
-    assert it_gen_file.exists(), "Italian generator sizing file missing"
-    it_content = it_gen_file.read_text(encoding="utf-8")
-    assert 'href="https://omnioperand.com/it/ingegneria/dimensionamento-gruppo-elettrogeno/"' in it_content, "Missing Italian canonical"
-    assert 'hreflang="it"' in it_content, "Missing it hreflang"
-    assert 'hreflang="en"' in it_content, "Missing en hreflang"
-    print("  ✅ Italian Generator Sizing: Canonical and bidirectional hreflangs verified!")
+    # 25. Generator Sizing Canonical
+    gen_file = REPO_ROOT / "engineering" / "generator-sizing" / "index.html"
+    assert gen_file.exists(), "Generator sizing file missing"
+    gen_content = gen_file.read_text(encoding="utf-8")
+    assert 'href="https://omnioperand.com/engineering/generator-sizing/"' in gen_content, "Missing generator sizing canonical"
+    print("  ✅ Generator Sizing: Canonical verified!")
 
     # 26. Diminishing Musharaka (AAOIFI Standard 12: $400k property, 20% client, 6.5% rate, 30 yrs)
     bank_musharaka = 400000.0 * 0.80  # $320,000
@@ -773,13 +771,11 @@ def test_file_integrity():
         "biotech/qpcr-primer-tm/index.html",
         "health/navy-body-fat/index.html",
         "health/cost-of-smoking/index.html",
-        "it/ingegneria/dimensionamento-gruppo-elettrogeno/index.html",
         # High-Authority Islamic Finance & ITIN Immigrant Suites
         "finance/islamic-diminishing-musharaka/index.html",
         "finance/islamic-murabaha/index.html",
         "finance/islamic-ijara/index.html",
         "finance/itin-mortgage/index.html",
-        "es/finance/itin-mortgage/index.html",
         # GSC Batch 3 Gap Solvers
         "construction/polymeric-sand/index.html",
         "construction/rafter-birdsmouth-cut/index.html",
@@ -892,51 +888,29 @@ def test_calculator_count_invariants():
     print(f"  ✅ Master metrics verified: {metrics['solvers_count']} solvers, {metrics['mcp_tools_count']} MCP tools across {metrics['categories_count']} disciplines!")
 
 def test_internationalization_and_hreflang():
-    print("Testing Multi-Language Internationalization & Reciprocal Hreflangs...")
-    non_en_languages = ["es", "fr", "de", "it", "pt", "nl", "pl", "sv", "no", "fi", "ro"]
-    all_languages = ["en"] + non_en_languages
-    
-    # 1. Verify all 11 language directories exist
-    for lang in non_en_languages:
-        lang_dir = REPO_ROOT / lang
-        assert lang_dir.exists() and lang_dir.is_dir(), f"Missing language directory: {lang}"
-        # Check that index.html exists in language root
-        assert (lang_dir / "index.html").exists(), f"Missing root index.html for language: {lang}"
-        assert (lang_dir / "geometry" / "2d" / "shapes" / "octagon" / "index.html").exists(), f"Missing localized octagon solver for language: {lang}"
-        assert (lang_dir / "geometry" / "2d" / "shapes" / "regular-polygon" / "index.html").exists(), f"Missing localized regular-polygon solver for language: {lang}"
+    print("Testing Canonical English Consolidation & Legacy 301 Redirect Integrity...")
+    legacy_languages = ["es", "fr", "de", "it", "pt", "nl", "pl", "sv", "no", "fi", "ro"]
 
-    # 2. Verify reciprocal hreflang tags on canonical English page
+    # 1. Verify legacy low-value localized directories & sitemaps are removed
+    for lang in legacy_languages:
+        assert not (REPO_ROOT / lang).exists(), f"Legacy language directory still exists: {lang}"
+        assert not (REPO_ROOT / f"sitemap-{lang}.xml").exists(), f"Legacy language sitemap still exists: sitemap-{lang}.xml"
+
+    # 2. Verify canonical English page has zero hreflang or lang-dropdown links to 301 targets
     en_octagon = (REPO_ROOT / "geometry" / "2d" / "shapes" / "octagon" / "index.html").read_text(encoding="utf-8")
-    for lang in all_languages:
-        expected_tag = f'hreflang="{lang}"'
-        assert expected_tag in en_octagon, f"Missing hreflang tag for {lang} in English octagon page"
-    assert 'hreflang="x-default"' in en_octagon, "Missing x-default hreflang tag in English octagon page"
+    assert "hreflang=" not in en_octagon, "Unexpected hreflang tag in English octagon page"
+    assert '<div class="lang-dropdown">' not in en_octagon, "Unexpected lang-dropdown in English octagon page"
 
-    # 3. Verify reciprocal hreflang tags on localized Spanish page
-    es_octagon = (REPO_ROOT / "es" / "geometry" / "2d" / "shapes" / "octagon" / "index.html").read_text(encoding="utf-8")
-    assert '<html lang="es"' in es_octagon, "Missing html lang='es' in Spanish octagon page"
-    assert 'href="https://omnioperand.com/es/geometry/2d/shapes/octagon/"' in es_octagon, "Missing canonical Spanish URL"
-    for lang in all_languages:
-        assert f'hreflang="{lang}"' in es_octagon, f"Missing reciprocal hreflang for {lang} in Spanish page"
+    # 3. Verify edge middleware 301-redirects all 11 legacy prefixes to English canonicals
+    middleware_js = (REPO_ROOT / "functions" / "_middleware.js").read_text(encoding="utf-8")
+    for lang in legacy_languages:
+        assert lang in middleware_js, f"Missing {lang} in functions/_middleware.js 301 consolidation"
 
-    # 4. Verify reciprocal hreflang tags on localized Portuguese page
-    pt_octagon = (REPO_ROOT / "pt" / "geometry" / "2d" / "shapes" / "octagon" / "index.html").read_text(encoding="utf-8")
-    assert '<html lang="pt"' in pt_octagon, "Missing html lang='pt' in Portuguese octagon page"
-    assert 'href="https://omnioperand.com/pt/geometry/2d/shapes/octagon/"' in pt_octagon, "Missing canonical Portuguese URL"
-    for lang in all_languages:
-        assert f'hreflang="{lang}"' in pt_octagon, f"Missing reciprocal hreflang for {lang} in Portuguese page"
-
-    # 5. Verify Language Dropdown in headers
-    assert 'class="lang-dropdown"' in en_octagon, "Missing lang-dropdown in English header"
-    assert 'class="lang-dropdown"' in es_octagon, "Missing lang-dropdown in Spanish header"
-    assert 'ES' in es_octagon, "Missing Spanish language code in Spanish header"
-    assert 'PT' in pt_octagon, "Missing Portuguese language code in Portuguese header"
-
-    # 6. Verify comma decimal support in solver JS
+    # 4. Verify comma decimal support in solver JS
     oct_js = (REPO_ROOT / "assets" / "js" / "octagon-solver.js").read_text(encoding="utf-8")
     assert ".replace(',', '.')" in oct_js, "octagon-solver.js missing comma decimal parsing support"
 
-    print(f"  ✅ Internationalization verified: 11 non-English languages (12 total), bidirectional hreflangs, language switcher, and European decimal support!")
+    print("  ✅ Canonical English consolidation verified: 11 legacy prefixes 301-redirected, zero hreflang/dropdown crawl leaks!")
 
 def test_schema_and_distribution_engine():
     print("Testing Semantic Schemas, Distribution Engine, & Partitioned Sitemaps...")
@@ -955,10 +929,7 @@ def test_schema_and_distribution_engine():
     assert "<sitemapindex" in sitemap_index_content, "sitemap-index.xml must contain <sitemapindex>"
     
     expected_sitemaps = [
-        "sitemap-en.xml", "sitemap-engineering.xml", "sitemap-finance.xml",
-        "sitemap-es.xml", "sitemap-fr.xml", "sitemap-de.xml", "sitemap-it.xml",
-        "sitemap-pt.xml", "sitemap-nl.xml", "sitemap-pl.xml", "sitemap-sv.xml",
-        "sitemap-no.xml", "sitemap-fi.xml", "sitemap-ro.xml"
+        "sitemap-en.xml", "sitemap-engineering.xml", "sitemap-finance.xml"
     ]
     for sm in expected_sitemaps:
         assert f"https://omnioperand.com/{sm}" in sitemap_index_content, f"Missing {sm} in sitemap-index.xml"
@@ -1123,8 +1094,8 @@ def test_internal_links_and_gsc_compliance():
     middleware_file = REPO_ROOT / "functions" / "_middleware.js"
     assert middleware_file.exists(), "functions/_middleware.js missing!"
     middleware_content = middleware_file.read_text(encoding="utf-8")
-    assert "UNTRANSLATED_CATEGORIES" in middleware_content, "Missing UNTRANSLATED_CATEGORIES router in _middleware.js"
-    assert "404 Interceptor" in middleware_content, "Missing 404 Interceptor in _middleware.js"
+    assert "langPrefixMatch" in middleware_content, "Missing langPrefixMatch 301 consolidation router in _middleware.js"
+    assert "Response.redirect" in middleware_content, "Missing Response.redirect in _middleware.js"
 
     # 4. Verify _redirects exists and contains static rules
     redirects_file = REPO_ROOT / "_redirects"
